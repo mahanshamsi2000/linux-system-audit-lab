@@ -1,6 +1,6 @@
 # ۰۲ — مدیریت کاربران و گروه‌ها در لینوکس (Linux User and Group Management)
 
-> وضعیت: **در حال نگارش** (بخش‌های ۱ تا ۵ نوشته و با آزمایش بررسی شد؛ بخش ۶ و ۷ اضافه شد).
+> وضعیت: **Draft بررسی‌شده با آزمایش**. بخش ابزارهای مدیریتی (`useradd` و ...) به فاز ۵ موکول شد.
 
 ## ۱. چرا این موضوع وجود دارد؟
 
@@ -106,7 +106,7 @@ group_name:password:GID:member_list
 - passwd(5) نسخه‌ی shadow-utils: https://man7.org/linux/man-pages/man5/passwd.5@@shadow-utils.html (بررسی‌شده)
 - getent(1): https://man7.org/linux/man-pages/man1/getent.1.html (بررسی‌شده)
 - group(5): تأیید‌شده با `man 5 group` روی VM (نسخه‌ی نصب‌شده؛ لینک man7 جداگانه باز نشد)
-- shadow(5) و nsswitch.conf(5): هنوز تأیید‌نشده
+- shadow(5) و nsswitch.conf(5): بخش ابتدایی با `man 5` روی VM تأیید شد (۹ فیلد shadow و عدم خواندن‌پذیری برای کاربران عادی؛ نقش nsswitch.conf در تعیین منبع و ترتیب)؛ بقیه‌ی جزئیات خوانده نشد
 
 ## ۶. نتایج آزمایش‌های واقعی روی VM (Ubuntu 22.04.5)
 
