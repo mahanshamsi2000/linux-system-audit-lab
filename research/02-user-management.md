@@ -62,7 +62,7 @@ sync:x:4:65534:sync:/bin:/bin/sync
 
 ## ۳. ساختار `/etc/group`
 
-هر خط یک گروه است با چهار فیلد (طبق group(5)، تأیید‌نشده در این جلسه):
+هر خط یک گروه است با چهار فیلد (طبق group(5)، تأیید‌شده با `man 5 group` روی VM):
 
 ~~~text
 group_name:password:GID:member_list
@@ -105,7 +105,8 @@ group_name:password:GID:member_list
 - passwd(5): https://man7.org/linux/man-pages/man5/passwd.5.html (بررسی‌شده)
 - passwd(5) نسخه‌ی shadow-utils: https://man7.org/linux/man-pages/man5/passwd.5@@shadow-utils.html (بررسی‌شده)
 - getent(1): https://man7.org/linux/man-pages/man1/getent.1.html (بررسی‌شده)
-- group(5)، shadow(5)، nsswitch.conf(5): تأیید‌نشده، باید با `man 5 group` و غیره روی VM و سپس لینک man7 بررسی شود.
+- group(5): تأیید‌شده با `man 5 group` روی VM (نسخه‌ی نصب‌شده؛ لینک man7 جداگانه باز نشد)
+- shadow(5) و nsswitch.conf(5): هنوز تأیید‌نشده
 
 ## ۶. نتایج آزمایش‌های واقعی روی VM (Ubuntu 22.04.5)
 
@@ -116,7 +117,7 @@ group_name:password:GID:member_list
 | تعداد فیلد هر خط `/etc/passwd` | ۴۸ خط، همگی ۷ فیلد |
 | توزیع شل‌ها | ۳۹ `/usr/sbin/nologin`، ۶ `/bin/false`، ۲ `/bin/bash`، ۱ `/bin/sync` |
 | کاربران با UID صفر | فقط `root` |
-| `login.defs` | `UID_MIN 1000`، `UID_MAX 60000` (خطوط `SYS_UID_*` در خروجی نبودند) |
+| `login.defs` | `UID_MIN 1000`، `UID_MAX 60000` ؛ `SYS_UID_MIN/MAX` (۱۰۰ تا ۹۹۹) و `SYS_GID_*` فقط به‌صورت کامنت (مقدار پیش‌فرض) هستند |
 | NSS | `passwd: files systemd`، `group: files systemd`، `shadow: files` |
 | `/etc/passwd` در برابر `getent passwd` | هر دو ۴۸ ردیف |
 | مجوزها | `passwd` و `group`: ۶۴۴؛ `shadow`: ۶۴۰ (`root:shadow`) |
