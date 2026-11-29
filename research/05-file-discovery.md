@@ -1,7 +1,7 @@
 # ۰۵ — کشف فایل و تحلیل ذخیره‌سازی (File Discovery and Storage Analysis)
 
 > وضعیت: **Draft بررسی‌شده با آزمایش**. جدول بخش ۸ مرجع نهایی است؛ عبارت‌های «آزمایش می‌شود» در متن همگی در بخش ۸ آزمایش شده‌اند.
-> مستندات آنلاین findutils نسخه‌ی 4.10.0 است؛ بسته‌ی اوبونتو ۲۲.۰۴ طبق صفحه‌ی man آن 4.8.0 است (با `find --version` تأیید می‌شود).
+> نسخه‌ی مستندات آنلاین findutils تأیید نشد؛ بسته‌ی اوبونتو ۲۲.۰۴ طبق صفحه‌ی man آن 4.8.0 است (با `find --version` تأیید می‌شود).
 
 ## ۱. مدل کار `find`
 
@@ -74,7 +74,7 @@
 
 ## منابع
 
-- GNU findutils: https://www.gnu.org/software/findutils/manual/html_mono/find.html (بررسی‌شده؛ نسخه‌ی ۴.۱۰.۰)
+- GNU findutils: https://www.gnu.org/software/findutils/manual/html_mono/find.html (بررسی‌شده؛ نسخه‌ی مستندات تأیید‌نشده)
 - Delete Files: https://www.gnu.org/software/findutils/manual/html_node/find_html/Delete-Files.html (بررسی‌شده)
 - Directories (`-maxdepth`): https://www.gnu.org/software/findutils/manual/html_node/find_html/Directories.html (بررسی‌شده)
 - find(1) اوبونتو ۲۲.۰۴: https://manpages.ubuntu.com/manpages/jammy/man1/find.1.html (بررسی‌شده؛ findutils 4.8.0)

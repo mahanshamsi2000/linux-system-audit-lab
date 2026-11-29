@@ -88,8 +88,8 @@ sed 's#/bin/bash#/usr/bin/zsh#g' /etc/passwd | head -n 5
 
 - GNU sed: https://www.gnu.org/software/sed/manual/sed.html (بررسی‌شده؛ نسخه‌ی ۴.۸)
 - sed(1): https://man7.org/linux/man-pages/man1/sed.1.html (بررسی‌شده)
-- GNU Awk: https://www.gnu.org/software/gawk/manual/gawk.html (بررسی‌شده؛ مستندات ۵.۴ در برابر ۵.۱.۰ روی VM)
-- GNU Coreutils: https://www.gnu.org/software/coreutils/manual/ (بررسی‌شده؛ مستندات ۹.۵ در برابر ۸.۳۲ روی VM)
+- GNU Awk: https://www.gnu.org/software/gawk/manual/gawk.html (بررسی‌شده؛ نسخه‌ی مستندات تأیید‌نشده؛ VM: ۵.۱.۰)
+- GNU Coreutils: https://www.gnu.org/software/coreutils/manual/ (بررسی‌شده؛ نسخه‌ی مستندات تأیید‌نشده؛ VM: ۸.۳۲)
 
 ## ۷. نتایج آزمایش‌های تکمیلی روی VM
 
