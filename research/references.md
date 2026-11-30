@@ -31,7 +31,7 @@
 | ۰۸ | https://dyn.manpages.debian.org/trixie/hyperfine/hyperfine.1.en.html | بررسی‌شده (نسخه‌ی جدیدتر از VM) |
 | ۰۸ | https://sources.debian.org/src/rust-hyperfine/1.19.0-2/README.md | بررسی‌شده (hyperfine 1.19.0) |
 | ۰۸ | https://www.man7.org/linux/man-pages/man1/time.1.html | بررسی‌شده (GNU time 1.7) |
-| ۰۸ | https://manpages.ubuntu.com/manpages/bionic/man1/strace.1.html | بررسی‌شده (نسخه‌ی قدیمی‌تر از VM) |
+| ۰۸ | https://manpages.ubuntu.com/manpages/jammy/man1/strace.1.html | بررسی‌شده (Ubuntu Jammy؛ strace 5.16) |
 
 ## ۲. صفحه‌های man روی خود VM
 

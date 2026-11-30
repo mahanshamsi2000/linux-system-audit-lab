@@ -107,7 +107,8 @@ require_commands() {
         mkdir
         rm
         date
-	flock
+        flock
+        realpath
         cat
     )
 
@@ -372,6 +373,8 @@ collect_groups() {
 
 collect_files() {
     local top_logs_tmp
+    local raw_logs_tmp
+    local sorted_logs_tmp
     local record
     local size
     local path
@@ -397,17 +400,27 @@ collect_files() {
         "Ten Largest Files under $LOG_ROOT (bytes and escaped path)" || return 1
 
     top_logs_tmp="$(mktemp)" || return 1
-    TEMP_FILES+=("$top_logs_tmp")
+    raw_logs_tmp="$(mktemp)" || return 1
+    sorted_logs_tmp="$(mktemp)" || return 1
+    TEMP_FILES+=("$top_logs_tmp" "$raw_logs_tmp" "$sorted_logs_tmp")
 
     if [[ -d "$LOG_ROOT" && -r "$LOG_ROOT" && -x "$LOG_ROOT" ]]; then
-
+        # Keep find's output in a file before sorting. This avoids SIGPIPE
+        # from a producer in a pipe when only the first ten records are needed.
         if ! find "$LOG_ROOT" -type f -printf '%s\t%p\0' \
-            2>> "$WARNINGS_FILE" |
-            sort -z -nr |
-            head -z -n 10 > "$top_logs_tmp"; then
-
+            > "$raw_logs_tmp" 2>> "$WARNINGS_FILE"; then
             log_warn "Log search encountered errors; results may be partial."
         fi
+    fi
+
+    if ! sort -z -nr -- "$raw_logs_tmp" > "$sorted_logs_tmp"; then
+        log_error "Could not sort discovered log-file records."
+        return 1
+    fi
+
+    if ! head -z -n 10 -- "$sorted_logs_tmp" > "$top_logs_tmp"; then
+        log_error "Could not select the ten largest log files."
+        return 1
     fi
 
     # Read NUL-delimited records safely.

@@ -1,7 +1,6 @@
 # ۰۳ — پردازش متن در لینوکس (Linux Text Processing)
 
-> وضعیت: **Draft بررسی‌شده با آزمایش** (بخش‌های ۱ تا ۷). نسخه‌های VM: GNU sed 4.8، GNU Awk 5.1.0، GNU coreutils 8.32.
-> نسخه‌های VM: GNU sed 4.8، GNU Awk 5.1.0، GNU coreutils 8.32 (sort).
+> وضعیت: **Draft بررسی‌شده با آزمایش** (بخش‌های ۱ تا ۷). نسخه‌های VM: GNU sed 4.8، GNU Awk 5.1.0 و GNU coreutils 8.32 (از جمله `sort`).
 
 ## ۱. مدل جریان (Stream) در یونیکس
 

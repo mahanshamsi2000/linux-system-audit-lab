@@ -2,258 +2,198 @@
 
 ## 1. Overview
 
-This project is an enhanced implementation of the original
-Basic System Audit bootcamp assignment.
+The enhanced implementation is a separate engineering version of the Basic System Audit bootcamp assignment. It preserves the original script and focuses on predictable failure behavior, safe output handling, restrictive permissions, and automated testing.
 
-The enhanced version focuses on reliability, safe file operations,
-error handling, archive validation, and automated testing.
+**Current status:** implemented and validated on the project's Ubuntu 22.04.5 LTS VM. The owner reported successful Bash syntax validation, ShellCheck, 20 Bats tests, and a functional run on the VM. Cross-distribution portability has not been established.
 
 ## 2. Relationship to the Original Assignment
 
-The original bootcamp submission is preserved without modification.
+The original bootcamp script and submission archive remain unchanged. This implementation uses a separate script, output directory, and ZIP archive so that improvements do not alter the instructor-facing submission.
 
-This implementation is maintained independently to demonstrate
-additional Linux and Bash engineering practices.
+## 3. Features and Engineering Improvements
 
-## 3. Main Improvements
+- Explicit runtime dependency validation, including `realpath` and `flock`.
+- Captures the execution working directory.
+- Uses controlled error handling for critical operations.
+- Records incomplete filesystem discovery in `warnings.log`.
+- Creates a temporary ZIP and verifies it before replacing the final archive.
+- Preserves an existing valid archive when creation or validation fails.
+- Validates canonical output paths and rejects unsafe ZIP placement or symbolic-link targets.
+- Uses NUL-delimited records when selecting large log files, then renders unusual filenames in an escaped form.
+- Uses `flock` to reject concurrent runs targeting the same audit directory.
+- Applies `umask 077`, audit-directory mode `700`, and regular report/archive mode `600`.
+- Normalizes permissions on pre-existing regular files in the audit directory.
+- Preserves generated reports after successful archive creation; only temporary working files are cleaned up.
 
-- Explicit dependency validation
-- Execution working directory recording
-- Structured error handling
-- Safer ZIP creation
-- Archive integrity verification
-- Canonical path validation and symbolic-link protection
-- Preservation of existing archives on failure
-- Safe cleanup of temporary files
-- Preservation of generated audit reports
-- Automated testing with Bats
-- Restrictive audit file permissions using umask
-- Private audit directory with mode 700
-- Report and archive protection with mode 600
-- Exclusive execution locking using flock
-- Protection against concurrent audit executions
-## 4. Output Locations
+## 4. Architecture
 
-Audit directory:
+The script is organized around these functions:
 
-    ~/exam_results/audit-enhanced
+| Function | Responsibility |
+|---|---|
+| `require_commands` | Check required runtime commands. |
+| `setup_output` | Validate canonical paths, acquire the exclusive lock, and secure the output directory. |
+| `validate_inputs` | Check required input files and inspect optional scan roots. |
+| `write_heading` | Write consistent report headings. |
+| `collect_users` | Extract usernames, Bash-login users, and the shell preview. |
+| `collect_context` | Record the launch working directory. |
+| `collect_system` | Collect kernel and architecture information. |
+| `collect_groups` | Capture the requested group-file summary. |
+| `collect_files` | Discover configuration files and the ten largest log files. |
+| `backup_hosts` | Copy the hosts input and secure the backup. |
+| `create_archive` | Build, test, and install the ZIP archive. |
+| `cleanup_temporary_files` | Remove temporary files and release the lock on exit. |
 
-ZIP archive:
+## 5. Requirements
 
-    ~/exam_results/MahanShamsi_linux__01_enhanced.zip
+### Runtime
 
-The enhanced implementation must not overwrite the original
-bootcamp submission or its output directory.
+- Bash (validated with 5.1.16)
+- GNU Findutils (`find`, including `-printf`)
+- GNU Coreutils (`sort -z`, `head -z`, `realpath`, `mktemp`, and standard file utilities)
+- `awk` and `sed`
+- `zip` and `unzip`
+- `flock` from util-linux
 
-## 5. ZIP Creation Strategy
+The runtime dependency check in the script is authoritative. The list above describes the required tool families; individual commands are checked before the audit starts.
 
-The archive is created as a temporary file.
+### Development and testing
 
-Its integrity is checked before it replaces the final archive.
+- Bats (validated with 1.2.1)
+- ShellCheck (validated with 0.8.0)
 
-If archive creation or validation fails:
+## 6. Usage
 
-- Existing archives must be preserved.
-- Generated audit reports must not be deleted.
-- An appropriate error must be reported.
+From this directory:
 
-## 6. Cleanup Policy
+```bash
+./system_audit_enhanced.sh
+```
 
-Generated audit reports are preserved after successful execution.
+The script is intended to run as an ordinary user. Do not use `sudo` merely to suppress permission warnings; partial discovery is reported explicitly.
 
-Only temporary files created during the operation may be removed.
+For isolated testing, input and output paths can be overridden with environment variables such as `PASSWD_FILE`, `GROUP_FILE`, `HOSTS_FILE`, `CONF_ROOT`, `LOG_ROOT`, `AUDIT_DIR`, and `ZIP_FILE`. See the Bats suite for examples.
 
-## 7. Testing
+## 7. Output Locations
 
-Automated tests will be implemented using Bats.
+Default audit directory:
 
-Tests must use isolated temporary directories and fixtures
-rather than modifying real system files.
+```text
+~/exam_results/audit-enhanced/
+```
 
-## 8. Dependencies
+Default archive:
 
-- Bash
-- GNU Coreutils
-- GNU Findutils
-- GNU Sed
-- GNU Awk
-- flock (util-linux)
-- Zip
-- Unzip
-- Bats (for testing)
-- realpath
-## 9. Current Development Status
+```text
+~/exam_results/MahanShamsi_linux__01_enhanced.zip
+```
 
-- [x] Initial project structure
-- [x] Design decisions documented
-- [ ] Script implementation
-- [ ] Error handling
-- [ ] Safe ZIP creation
-- [ ] Automated tests
-- [ ] Static analysis
-- [ ] Functional validation
+The audit directory contains reports such as `users.txt`, `bash_users.txt`, `shell_preview.txt`, `cwd.txt`, `sysinfo.txt`, `group_summary.txt`, `conf_files.txt`, `top_logs.txt`, `hosts.bak`, `hosts_perm.txt`, `notes.txt`, and `warnings.log`.
 
-## 10. Known Limitations
+## 8. Error Handling and Archive Safety
 
-This project is being developed and validated on Ubuntu 22.04 LTS.
+- Critical input or report-generation failures stop the run with a non-zero status.
+- Permission errors during recursive discovery are written to `warnings.log`; results may therefore be partial.
+- The new archive is created in a temporary directory on the destination filesystem.
+- `unzip -t` validates the temporary archive before it replaces the final archive.
+- A failed ZIP creation or integrity check must not delete generated reports or replace the previous valid archive.
 
-Portability to other distributions and shell environments
-has not yet been established.
+## 9. Path, Permission, and Execution Safety
 
+- Canonical paths are resolved before output paths are accepted.
+- The ZIP destination must be outside the audit directory.
+- Existing symbolic-link or directory ZIP targets are rejected.
+- The audit directory uses mode `700`.
+- Regular report files and the ZIP use mode `600`.
+- `flock` prevents two runs from writing to the same audit directory simultaneously. The lock file can remain on disk; the kernel lock is released when the process closes its descriptor.
+- NUL-delimited intermediate records protect file discovery from names containing spaces, tabs, or newlines. Displayed paths are shell-escaped with `printf %q`.
 
+## 10. Automated Tests
 
----
+The Bats suite contains 20 tests covering:
 
-## 13. Engineering Improvements
+1. Successful report and archive generation.
+2. Username extraction.
+3. `/bin/bash` login-shell filtering.
+4. Non-destructive shell preview.
+5. Working-directory recording.
+6. Group summary selection.
+7. Configuration-file discovery.
+8. Ten largest log files.
+9. Hosts backup mode and content.
+10. Preservation of an existing archive when ZIP creation fails.
+11. Preservation of an existing archive when ZIP validation fails.
+12. Missing dependency handling.
+13. Repeated execution.
+14. Invalid required input.
+15. Filenames containing spaces, tabs, and newlines.
+16. ZIP path placement protection.
+17. Symbolic-link path protection.
+18. Audit directory and output permissions.
+19. Permission normalization for existing reports.
+20. Concurrent execution protection.
 
-The enhanced implementation introduces several engineering improvements
-over the original bootcamp assignment.
+Run the suite with:
 
-### Error Handling
+```bash
+bats tests/system_audit_enhanced.bats
+```
 
-- Explicit dependency validation.
-- Controlled error handling for critical operations.
-- Warning collection for incomplete filesystem discovery.
-- Preservation of generated reports when archive creation fails.
+## 11. Validation Results
 
-### Safe Archive Creation
+Results reported by the project owner in the Ubuntu 22.04.5 LTS VM:
 
-- Temporary ZIP creation.
-- Archive integrity verification using `unzip -t`.
-- Replacement of the final archive only after successful validation.
-- Preservation of an existing valid archive when creation fails.
+| Validation | Reported result |
+|---|---|
+| `bash -n system_audit_enhanced.sh` | Passed |
+| `shellcheck system_audit_enhanced.sh` | No diagnostics |
+| `bats tests/system_audit_enhanced.bats` | 20 passed, 0 failed |
+| Functional execution on the VM | Completed without reported error |
+| Permission inspection | Audit directory `700`; report, hosts backup, and archive `600` |
 
-### Filesystem Safety
+These are environment-specific results, not a claim of cross-distribution certification.
 
-- Canonical path validation using `realpath`.
-- Symbolic-link path protection.
-- Explicit output directory validation.
-- Safe handling of unusual filenames.
-
-### Execution Safety
-
-- Exclusive execution locking using `flock`.
-- Prevention of concurrent audit runs against the same output directory.
-- Automatic lock release when the process exits.
-
-### File Permissions
-
-- Restrictive permissions using `umask 077`.
-- Audit directory permissions: `700`.
-- Audit report permissions: `600`.
-- Archive permissions: `600`.
-- Normalization of permissions on existing regular report files.
-
----
-
-## 14. Comparison: Original vs Enhanced
+## 12. Original vs Enhanced Comparison
 
 | Feature | Original | Enhanced |
 |---|---|---|
-| Basic system information | Yes | Yes |
-| User information collection | Yes | Yes |
-| Configuration file discovery | Yes | Yes |
-| Large log discovery | Yes | Yes |
+| Basic audit operations | Yes | Yes |
+| User and group information | Yes | Yes |
+| System information | Yes | Yes |
+| Configuration and log discovery | Yes | Yes |
 | Hosts backup | Yes | Yes |
 | Dependency validation | Basic | Explicit |
-| Error handling | Basic | Improved |
-| ZIP integrity validation | No | Yes |
-| Previous archive protection | No | Yes |
-| Safe temporary archive creation | No | Yes |
-| Canonical path validation | No | Yes |
-| Symbolic-link protection | Basic | Improved |
+| Error handling | Basic | Structured |
+| ZIP integrity verification | No | Yes |
+| Preservation of previous valid ZIP | No guarantee | Yes |
+| Canonical path validation | Basic | Yes |
+| Symbolic-link path protection | Limited | Improved |
 | Unusual filename handling | Basic | NUL-delimited |
-| File permission policy | Basic | Restrictive |
+| Restrictive output permissions | Limited | Yes |
 | Concurrent execution protection | No | flock |
 | Automated testing | No | 20 Bats tests |
 
-The original implementation is preserved as the bootcamp submission.
-The enhanced implementation is maintained independently.
+The Original version focuses on fulfilling the bootcamp requirements.
 
----
+The Enhanced version focuses on reliability, safety, maintainability,
+and automated validation.
 
-## 15. Automated Testing
+These implementations serve different purposes and are maintained independently.
 
-Automated tests are implemented using Bats.
 
-Current test coverage includes:
+## 13. Known Limitations
 
-- Successful audit execution.
-- Username extraction.
-- Login shell filtering.
-- Non-destructive shell preview.
-- Execution working directory.
-- Group summary generation.
-- Configuration file discovery.
-- Largest log file discovery.
-- Hosts backup permissions.
-- ZIP creation failure.
-- ZIP integrity validation failure.
-- Missing dependency handling.
-- Repeated execution.
-- Invalid input handling.
-- Filenames containing spaces, tabs, and newlines.
-- ZIP output path protection.
-- Symbolic-link path protection.
-- Audit directory and file permissions.
-- Existing report permission normalization.
-- Concurrent execution protection.
+- Validated primarily on Ubuntu 22.04.5 LTS, Bash 5.1.16, and the installed GNU utilities.
+- The implementation relies on GNU-specific options such as `find -printf`, `sort -z`, and `head -z`.
+- Restricted directories under `/etc` and `/var/log` may be skipped for an ordinary user; the resulting reports can be partial.
+- The script is a local audit utility, not a full security scanner, compliance engine, or monitoring system.
+- No formal performance benchmark has been completed for this implementation.
+- Portability to other distributions and non-GNU environments remains unverified.
 
-### Latest Validation Results
+## 14. Future Work
 
-| Validation | Result |
-|---|---|
-| Bash syntax validation | Passed |
-| ShellCheck | Passed without diagnostics |
-| Bats automated tests | 20 passed, 0 failed |
-| Functional execution on Ubuntu | Successful |
-
-These results represent the tests performed in the current development environment.
-
----
-
-## 16. Security and Operational Considerations
-
-The enhanced implementation follows a least-privilege approach.
-
-It does not require unnecessary root privileges.
-
-Some files and directories under `/etc` and `/var/log` may not be readable by an ordinary user.
-
-Permission errors are recorded in `warnings.log`.
-
-Consequently, configuration and log discovery results may be partial.
-
-The script does not silently treat incomplete discovery as a complete audit.
-
-Generated audit reports contain system information and should be handled as potentially sensitive data.
-
-The audit directory uses mode `700`, and generated regular files use mode `600`.
-
-A persistent lock file is maintained next to the audit directory. The kernel lock itself is released when the script closes its file descriptor.
-
----
-
-## 17. Known Limitations
-
-- Developed and validated primarily on Ubuntu 22.04 LTS.
-- Depends on GNU utilities such as GNU Findutils and GNU Coreutils.
-- Some operations may produce partial results because of filesystem permissions.
-- The script does not attempt to modify protected system configuration files.
-- Benchmark comparisons have not yet been performed.
-- Cross-distribution portability has not yet been established.
-
----
-
-## 18. Future Improvements
-
-Potential future improvements include:
-
-- More extensive error-path testing.
-- Additional filesystem edge-case tests.
-- Structured JSON reporting.
-- Improved audit completeness reporting.
-- Performance benchmarking.
-- Modularization into reusable audit components.
-- Integration with the professional Linux Audit Toolkit.
-
+- Extend tests for more permission and filesystem failure scenarios.
+- Validate behavior on another supported Linux distribution.
+- Establish formal performance benchmarks in the separate Benchmark Lab.
+- Consider structured JSON output only after the current text-report behavior is stable.
+- Reuse validated audit functions in the future Linux Audit Toolkit where appropriate.
