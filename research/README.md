@@ -18,6 +18,7 @@
 | 06 | [Linux Permissions and Ownership](06-permissions.md) | مالکیت، mode، chmod، umask و مجوزهای ویژه |
 | 07 | [Bash Engineering](07-bash-engineering.md) | parsing، quoting، expansion، توابع، exit status و کنترل خطا |
 | 08 | [Performance Engineering](08-performance-engineering.md) | real/user/sys، RSS، ابزارهای اندازه‌گیری و روش Benchmark |
+| 09 | [Bash Testing & Bats Framework](./09-bash-testing-and-bats.md) | Draft |
 
 ## منابع
 
