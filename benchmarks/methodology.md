@@ -62,3 +62,16 @@ Never edit raw measurement output manually. If an analysis changes, rerun it fro
 ## 9. Reporting Template
 
 Each report should contain: objective, environment, implementations, dataset, correctness checks, measurement commands, raw-data references, statistical summary, code-quality review, limitations, and context-specific conclusion.
+
+## 10. Measurement Validity and Known Tool Limits
+
+This section records observations from preliminary method experiments on the recorded VM (see `research/08-performance-engineering.md`). They are not benchmark results.
+
+- **Short commands are unreliable with Hyperfine 1.12.0.** Hyperfine warned that commands under 5 ms "might be inaccurate". On a 1,000,000-line file, `grep -c ''` was reported as `0.0 ms` (range `0.0 … 0.0`), which is not physically plausible, and `wc -l` produced means of 6.9, 7.5 and 4.5 ms in three runs of the identical command, with standard deviations comparable to the means.
+- **Working rule (to be confirmed by a calibration experiment before the first formal benchmark):** do not interpret timings that Hyperfine flags as under 5 ms. Choose input sizes or in-process repetition so that each timed unit is clearly above the noise floor, and verify the method on a command of known cost.
+- **Validate exports.** Exporting several commands to Markdown failed with an error and produced an incomplete table. Check the exit status of the export step, prefer JSON for raw data, and verify the number of recorded commands.
+- **`perf` is not used.** On the recorded VM `kernel.perf_event_paranoid` is `4`, and the unprivileged user is not expected to be able to use it. `strace` (5.16) is available for diagnosis only, never for final timing.
+- **`time` is a shell keyword in Bash.** Use `/usr/bin/time` for GNU time. User plus system CPU time can exceed elapsed time (observed: 0.21 s CPU for 0.18 s elapsed).
+- **Record the storage context.** `/tmp` is on the root `ext4` filesystem on this VM, so disk caching applies. `/dev/shm` is a `tmpfs`; using it as a benchmark location has not been tested.
+- **Fix the locale.** Use `LC_ALL=C` and record the locale; sort order depends on it.
+- **No generalization.** Results apply only to the recorded VM and tool versions.
