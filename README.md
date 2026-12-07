@@ -21,7 +21,7 @@ The project has four connected tracks:
 |---|---|---|
 | Phase 0 — Laboratory Setup | **Completed** | Ubuntu VM, development tools, local Git repository, and GitHub remote are configured. |
 | Phase 1 — Basic System Audit | **Completed** | Original bootcamp submission and a separate enhanced implementation are present. The enhanced implementation has 20 passing Bats tests. |
-| Phase 2 — Deep Technical Research | **In progress** | Eight research drafts and a reference index exist. Source verification and document consolidation remain. |
+| Phase 2 — Deep Technical Research | **In progress** | Eight research drafts (01–08), a ninth note on Bats testing, and a reference index exist. The drafts were reviewed against recorded VM experiments; documentation versions and several source checks remain open (see `research/references.md`). |
 | Phase 3 — Shell Scripting Benchmark Lab | **Planned** | Benchmark structure and candidate problems are documented; no formal benchmark results are published yet. |
 | Phase 4 — Professional Linux Audit Toolkit | **Planned** | Architecture and module scope are planned; implementation has not started. |
 | Phase 5 — Testing and Security | **Partially prepared** | The Basic Audit project has an automated Bats suite. The broader cross-project testing and security phase remains planned. |
@@ -41,7 +41,7 @@ A directory or design note is not considered an implemented feature. Status is b
 
 ## Technical Research
 
-The research library contains eight Persian-language technical notes covering filesystem operations, users and groups, text processing, system information, file discovery, permissions, Bash engineering, and performance engineering.
+The research library contains nine Persian-language technical notes covering filesystem operations, users and groups, text processing, system information, file discovery, permissions, Bash engineering, performance engineering, and Bash testing with Bats.
 
 Start with the [Research Index](research/README.md). The documents are working drafts: experimental observations, source-verified claims, and unverified items are identified separately. They should not be treated as final reference material until their remaining source checks are complete.
 
@@ -104,7 +104,7 @@ The enhanced implementation uses a separate output directory and archive. Do not
 
 ## Testing and Validation
 
-The enhanced Basic Audit implementation has a project-local Bats suite with 20 scenarios. The owner has reported successful `bash -n`, ShellCheck, all 20 Bats tests, and a functional run on the Ubuntu VM.
+The enhanced Basic Audit implementation has a project-local Bats suite with 20 scenarios. Static analysis (`bash -n`, ShellCheck), all 20 Bats tests, and a functional run were executed on the Ubuntu VM and their output was reviewed. The suite was strengthened after a review found that a negated command in the middle of a test body does not fail a test under Bats 1.2.1; see `research/09-bash-testing-and-bats.md`.
 
 The suite is located at [projects/01-basic-audit/enhanced/tests](projects/01-basic-audit/enhanced/tests). Root-level `tests/` is reserved for cross-project integration and regression tests as the repository grows. See [Testing Guide](tests/README.md).
 
@@ -114,7 +114,7 @@ Audit output can contain usernames, hostnames, internal paths, and host configur
 
 ## Roadmap
 
-The immediate next work is to consolidate and source-check the eight research drafts. After that, the project will begin formal, reproducible benchmark experiments. The professional toolkit and multi-host automation are later phases, not current deliverables.
+The immediate next work is to calibrate the measurement method on synthetic data and run a pilot benchmark with output-equivalence checks. Formal benchmark conclusions will follow only after that. The professional toolkit and multi-host automation are later phases, not current deliverables.
 
 ## Language
 
