@@ -6,6 +6,7 @@
 # ==================================================
 
 setup() {
+    load test_helper
     SCRIPT="$(cd "$BATS_TEST_DIRNAME/.." && pwd)/system_audit_enhanced.sh"
     FIXTURE_DIR="$BATS_TEST_DIRNAME/fixtures"
 
@@ -115,9 +116,9 @@ teardown() {
     grep -Fxq "alice" "$AUDIT_DIR/bash_users.txt"
     grep -Fxq "charlie" "$AUDIT_DIR/bash_users.txt"
 
-    ! grep -Fxq "bob" "$AUDIT_DIR/bash_users.txt"
-    ! grep -Fxq "service" "$AUDIT_DIR/bash_users.txt"
-    ! grep -Fxq "dana" "$AUDIT_DIR/bash_users.txt"
+    refute_found -Fx "bob" "$AUDIT_DIR/bash_users.txt"
+    refute_found -Fx "service" "$AUDIT_DIR/bash_users.txt"
+    refute_found -Fx "dana" "$AUDIT_DIR/bash_users.txt"
 }
 
 # --------------------------------------------------
@@ -135,7 +136,7 @@ teardown() {
     grep -Fq 'charlie:x:1002:1002:Charlie:/home/charlie:/usr/bin/zsh' \
         "$AUDIT_DIR/shell_preview.txt"
 
-    ! grep -Fq 'dana:' "$AUDIT_DIR/shell_preview.txt"
+    refute_found -F 'dana:' "$AUDIT_DIR/shell_preview.txt"
 
     # Original passwd fixture must remain unchanged.
     cmp -s "$PASSWD_FILE" "$FIXTURE_DIR/passwd"
@@ -168,7 +169,7 @@ teardown() {
     [ "$(sed -n '7p' "$AUDIT_DIR/group_summary.txt")" = "qa:x:1001:charlie" ]
     [ "$(sed -n '8p' "$AUDIT_DIR/group_summary.txt")" = "docker:x:998:alice" ]
 
-    ! grep -Fxq 'sudo:x:27:alice' "$AUDIT_DIR/group_summary.txt"
+    refute_found -Fx 'sudo:x:27:alice' "$AUDIT_DIR/group_summary.txt"
 }
 
 # --------------------------------------------------
@@ -183,7 +184,7 @@ teardown() {
     grep -Fq "$CONF_ROOT/nested/example.conf" \
         "$AUDIT_DIR/conf_files.txt"
 
-    ! grep -Fq "$CONF_ROOT/example.txt" \
+    refute_found -F "$CONF_ROOT/example.txt" \
         "$AUDIT_DIR/conf_files.txt"
 }
 
@@ -205,9 +206,10 @@ teardown() {
 
     grep -Fq "$LOG_ROOT/log-12.log" "$AUDIT_DIR/top_logs.txt"
 
-    ! awk -F '\t' -v target="$LOG_ROOT/log-1.log" \
+    run awk -F '\t' -v target="$LOG_ROOT/log-1.log" \
         '$2 == target {found=1} END {exit !found}' \
         "$AUDIT_DIR/top_logs.txt"
+    [ "$status" -eq 1 ]
 }
 
 # --------------------------------------------------
